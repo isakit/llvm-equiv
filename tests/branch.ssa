@@ -1,0 +1,59 @@
+# Conditional branches and phis.
+
+export function w $absw(w %x) {
+@start
+	%neg =w csltw %x, 0
+	jnz %neg, @n, @p
+@n
+	%y =w sub 0, %x
+	ret %y
+@p
+	ret %x
+}
+
+export function l $minl(l %a, l %b) {
+@start
+	%c =w csltl %a, %b
+	jnz %c, @a, @b
+@a
+	jmp @done
+@b
+	jmp @done
+@done
+	%r =l phi @a %a, @b %b
+	ret %r
+}
+
+export function l $umaxl(l %a, l %b) {
+@start
+	%c =w cugtl %a, %b
+	jnz %c, @a, @b
+@a
+	ret %a
+@b
+	ret %b
+}
+
+export function w $jnzlong(l %a) {
+@start
+	jnz %a, @t, @f
+@t
+	ret 1
+@f
+	ret 0
+}
+
+export function w $signw(w %x) {
+@start
+	%p =w csgtw %x, 0
+	jnz %p, @pos, @notpos
+@pos
+	ret 1
+@notpos
+	%z =w ceqw %x, 0
+	jnz %z, @zero, @negative
+@zero
+	ret 0
+@negative
+	ret -1
+}

@@ -1,0 +1,67 @@
+# Integer arithmetic on words and longs. Shift amounts are taken modulo the
+# width of the result.
+
+export function w $addw(w %a, w %b) {
+@start
+	%r =w add %a, %b
+	ret %r
+}
+
+export function l $subl(l %a, l %b) {
+@start
+	%r =l sub %a, %b
+	ret %r
+}
+
+export function w $mulw(w %a, w %b) {
+@start
+	%r =w mul %a, %b
+	ret %r
+}
+
+export function l $negl(l %a) {
+@start
+	%r =l neg %a
+	ret %r
+}
+
+export function l $bitsl(l %a, l %b, l %c) {
+@start
+	%x =l and %a, %b
+	%y =l or %x, %c
+	%r =l xor %y, %a
+	ret %r
+}
+
+export function w $shlw(w %a, w %n) {
+@start
+	%r =w shl %a, %n
+	ret %r
+}
+
+export function w $sarw(w %a, w %n) {
+@start
+	%r =w sar %a, %n
+	ret %r
+}
+
+export function l $shrl(l %a, w %n) {
+@start
+	%r =l shr %a, %n
+	ret %r
+}
+
+# requires: (distinct b #x00000000)
+# requires: (not (and (= a #x80000000) (= b #xffffffff)))
+export function w $divw(w %a, w %b) {
+@start
+	%r =w div %a, %b
+	ret %r
+}
+
+# requires: (distinct b #x0000000000000000)
+export function l $ureml(l %a, l %b) {
+@start
+	%r =l urem %a, %b
+	ret %r
+}

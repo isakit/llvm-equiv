@@ -1,0 +1,52 @@
+# Extensions, sub-word parameters, and longs used as words.
+
+export function l $extsw(w %a) {
+@start
+	%r =l extsw %a
+	ret %r
+}
+
+export function l $extuw(w %a) {
+@start
+	%r =l extuw %a
+	ret %r
+}
+
+export function w $extsb(w %a) {
+@start
+	%r =w extsb %a
+	ret %r
+}
+
+export function w $extuh(w %a) {
+@start
+	%r =w extuh %a
+	ret %r
+}
+
+export function w $addbyte(w %a, sb %b) {
+@start
+	%bw =w extsb %b
+	%r =w add %a, %bw
+	ret %r
+}
+
+export function w $adduhalf(w %a, uh %b) {
+@start
+	%bw =w extuh %b
+	%r =w add %a, %bw
+	ret %r
+}
+
+export function w $lowword(l %a, w %b) {
+@start
+	%r =w add %a, %b
+	ret %r
+}
+
+export function l $widen(w %a, w %b) {
+@start
+	%s =w add %a, %b
+	%r =l extsw %s
+	ret %r
+}
