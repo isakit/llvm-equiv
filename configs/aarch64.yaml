@@ -1,0 +1,27 @@
+# An A64 processor with EL0 and EL1, running user code at EL0 in AArch64 with
+# MPAM disabled, so that the only cuts of integer code are the accesses to
+# memory and exception entry.
+features:
+  default: false
+  FEAT_AA64EL0: true
+  FEAT_AA64EL1: true
+impdef:
+  "Maximum Physical Address Size": 48
+  "Secure-only implementation": false
+pinned:
+  PSTATE.nRW: '0'
+  PSTATE.EL: '00'
+  PSTATE.SP: '0'
+  _MPAM1_EL1: '0000000000000000000000000000000000000000000000000000000000000000'
+cuts:
+  - Mem
+  - MemAtomic
+  - MemAtomicRCW
+  - MemLoad64B
+  - MemStore64B
+  - MemStore64BWithRet
+  - AArch64_MemTag
+  - AArch64_SetExclusiveMonitors
+  - AArch64_ExclusiveMonitorsPass
+  - GenPARTID
+  - AArch64_TakeException

@@ -1,6 +1,6 @@
 This repository checks that QBE compiles functions of its IL to equivalent
 machine code for x86-64, AArch64, and RV64, using SMT relations that isakit
-generates from the vendor specifications. docs/Design.md describes the
+generates from the vendor specifications. docs/ai/Design.md describes the
 approach.
 
 Keep code and comments minimal. Comments should only describe the current code,

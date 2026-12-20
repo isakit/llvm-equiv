@@ -50,18 +50,3 @@ export function l $shrl(l %a, w %n) {
 	%r =l shr %a, %n
 	ret %r
 }
-
-# requires: (distinct b #x00000000)
-# requires: (not (and (= a #x80000000) (= b #xffffffff)))
-export function w $divw(w %a, w %b) {
-@start
-	%r =w div %a, %b
-	ret %r
-}
-
-# requires: (distinct b #x0000000000000000)
-export function l $ureml(l %a, l %b) {
-@start
-	%r =l urem %a, %b
-	ret %r
-}
