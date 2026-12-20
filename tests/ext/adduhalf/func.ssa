@@ -1,0 +1,8 @@
+# Extensions, sub-word parameters, and longs used as words.
+
+export function w $adduhalf(w %a, uh %b) {
+@start
+	%bw =w extuh %b
+	%r =w add %a, %bw
+	ret %r
+}

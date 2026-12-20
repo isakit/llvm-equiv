@@ -1,0 +1,7 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function w $xorimm(w %a) {
+@start
+	%r =w xor %a, 21845
+	ret %r
+}

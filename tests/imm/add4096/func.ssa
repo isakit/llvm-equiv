@@ -1,0 +1,7 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function w $add4096(w %a) {
+@start
+	%r =w add %a, 4096
+	ret %r
+}

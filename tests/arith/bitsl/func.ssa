@@ -1,0 +1,10 @@
+# Integer arithmetic on words and longs. Shift amounts are taken modulo the
+# width of the result.
+
+export function l $bitsl(l %a, l %b, l %c) {
+@start
+	%x =l and %a, %b
+	%y =l or %x, %c
+	%r =l xor %y, %a
+	ret %r
+}

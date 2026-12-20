@@ -1,0 +1,7 @@
+# Signed and unsigned comparisons of words and longs.
+
+export function w $csltw(w %a, w %b) {
+@start
+	%r =w csltw %a, %b
+	ret %r
+}

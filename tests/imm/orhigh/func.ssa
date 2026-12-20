@@ -1,0 +1,7 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function l $orhigh(l %a) {
+@start
+	%r =l or %a, 4294967296
+	ret %r
+}

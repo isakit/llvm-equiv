@@ -1,0 +1,7 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function l $subneg2049(l %a) {
+@start
+	%r =l add %a, -2049
+	ret %r
+}

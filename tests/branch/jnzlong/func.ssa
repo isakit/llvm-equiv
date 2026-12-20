@@ -1,0 +1,10 @@
+# Conditional branches and phis.
+
+export function w $jnzlong(l %a) {
+@start
+	jnz %a, @t, @f
+@t
+	ret 1
+@f
+	ret 0
+}

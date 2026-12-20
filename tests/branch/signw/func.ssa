@@ -1,0 +1,16 @@
+# Conditional branches and phis.
+
+export function w $signw(w %x) {
+@start
+	%p =w csgtw %x, 0
+	jnz %p, @pos, @notpos
+@pos
+	ret 1
+@notpos
+	%z =w ceqw %x, 0
+	jnz %z, @zero, @negative
+@zero
+	ret 0
+@negative
+	ret -1
+}

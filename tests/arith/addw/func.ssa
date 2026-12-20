@@ -1,0 +1,8 @@
+# Integer arithmetic on words and longs. Shift amounts are taken modulo the
+# width of the result.
+
+export function w $addw(w %a, w %b) {
+@start
+	%r =w add %a, %b
+	ret %r
+}

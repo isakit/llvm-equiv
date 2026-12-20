@@ -1,3 +1,6 @@
 external
-out
 __pycache__
+*.o
+tests/*/*/*.smt2
+!tests/*/*/goal.smt2
+!tests/branch/absw/*.smt2

@@ -1,0 +1,7 @@
+# Signed and unsigned comparisons of words and longs.
+
+export function w $ceqw(w %a, w %b) {
+@start
+	%r =w ceqw %a, %b
+	ret %r
+}

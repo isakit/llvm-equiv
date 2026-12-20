@@ -1,0 +1,8 @@
+# Extensions, sub-word parameters, and longs used as words.
+
+export function l $widen(w %a, w %b) {
+@start
+	%s =w add %a, %b
+	%r =l extsw %s
+	ret %r
+}

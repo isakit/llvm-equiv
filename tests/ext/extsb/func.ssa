@@ -1,0 +1,7 @@
+# Extensions, sub-word parameters, and longs used as words.
+
+export function w $extsb(w %a) {
+@start
+	%r =w extsb %a
+	ret %r
+}

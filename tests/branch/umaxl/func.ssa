@@ -1,0 +1,11 @@
+# Conditional branches and phis.
+
+export function l $umaxl(l %a, l %b) {
+@start
+	%c =w cugtl %a, %b
+	jnz %c, @a, @b
+@a
+	ret %a
+@b
+	ret %b
+}

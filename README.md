@@ -10,8 +10,8 @@ See `tests/` for the example functions that the `tv.py` tool works on.
 
 | Test | Functions | Equivalent | Time |
 |---|---|---|---|
-| `arith.ssa` | 8 | 8 | 72 s |
-| `branch.ssa` | 5 | 5 | 93 s |
-| `cmp.ssa` | 8 | 8 | 200 s |
-| `ext.ssa` | 8 | 8 | 70 s |
-| `imm.ssa` | 10 | 10 | 87 s |
+| `tests/arith` | 8 | 8 | 70 s |
+| `tests/branch` | 5 | 5 | 112 s |
+| `tests/cmp` | 8 | 8 | 69 s |
+| `tests/ext` | 8 | 8 | 68 s |
+| `tests/imm` | 10 | 10 | 85 s |

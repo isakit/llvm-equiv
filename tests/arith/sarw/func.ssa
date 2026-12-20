@@ -1,0 +1,8 @@
+# Integer arithmetic on words and longs. Shift amounts are taken modulo the
+# width of the result.
+
+export function w $sarw(w %a, w %n) {
+@start
+	%r =w sar %a, %n
+	ret %r
+}

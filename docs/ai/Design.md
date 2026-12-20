@@ -15,30 +15,41 @@ three backends share the same mistake.
 
 ## Pipeline
 
+Each test is a directory `tests/<category>/<function>` that holds `func.ssa`,
+the QBE IL of one exported function, and the files that the Makefile
+generates from it:
+
 ```
-FILE.ssa
+func.ssa
     | qbe -t amd64_sysv / arm64 / rv64
     v
-<target>.s
+x86_64.s, aarch64.s, riscv64.s
     | clang -c (-mno-relax for rv64)
     v
-<target>.o
-    | isakit --target=<arch> --program --symbol=<function> --emit=smt
-    |        --steps=<instructions + 1> --flat-memory
+x86_64.o, aarch64.o, riscv64.o
+    | isakit --program --symbol=<function> --emit=smt
+    |        --steps=<instructions + 1> --flat-memory --smt-prefix=<target>.
     v
-<function>.<target>.smt2
-    | prefix the symbols of each target, bind the arguments, state the goal
+x86_64.smt2, aarch64.smt2, riscv64.smt2
+    | tools/goal.py
     v
-<function>.query.smt2
-    | z3
+goal.smt2
+    | cat x86_64.smt2 aarch64.smt2 riscv64.smt2 goal.smt2 | z3 -in
     v
-unsat (equivalent), or a counterexample
+result.txt: unsat (equivalent), or sat and a counterexample
 ```
 
-`tools/tv.py` runs every stage. It first checks that isakit selects a root
-for every instruction word of every exported function, and then writes one
-query per function. RV64 objects are assembled without linker relaxation, so
-that the branches within a function have no relocations.
+`make` prints each command, and `make check` builds every `result.txt` and
+reports each test. A single stage of a test is a target of its own, such as
+`make tests/branch/absw/aarch64.smt2`. The assembly, the goals, and the
+results are committed, and so are the relations of `tests/branch/absw`. The
+other relations are generated, since each holds 100 to 200 KB and records the
+isakit version that wrote it.
+
+The prefix of each relation keeps the symbols of the three targets apart, so
+that the relations and the goal concatenate into one solver context. RV64
+objects are assembled without linker relaxation, so that the branches within
+a function have no relocations.
 
 The configurations are the base configuration `user.yaml` of the isakit
 sysroot for x86-64 and RV64, and `configs/aarch64.yaml` for AArch64, which is
@@ -51,9 +62,9 @@ an address outside the function shows as the outcome `Undecoded`. The memory
 is a flat array of bytes, so that the reload of a spilled value or a saved
 register returns the stored value.
 
-## The query
+## The goal
 
-For a function `f` with parameters `p1 ... pn`, the query declares one
+For a function `f` with parameters `p1 ... pn`, `goal.smt2` declares one
 bitvector per parameter, named after the parameter without its `%`, of the
 width of its IL type: 32 bits for `w`, 64 for `l`, and 8 or 16 for the
 sub-word types. Each target starts at the entry of `f` loaded at `0x10000`,
@@ -71,9 +82,9 @@ code or stack is outside what the check covers.
 
 The bits of an argument register above the width of its parameter follow the
 C ABI of the target. The x86-64 and AArch64 ABIs leave them unspecified, so
-they are free in the query. The RV64 psABI requires 32-bit values to be sign
+they are free in the goal. The RV64 psABI requires 32-bit values to be sign
 extended to 64 bits, and a sub-word value to be extended by its signedness,
-so on rv64 they are the extension of the parameter. On x86-64, the query also
+so on rv64 they are the extension of the parameter. On x86-64, the goal also
 clears the trap and alignment check flags.
 
 The goal asserts that some target does not return to the return address with
@@ -81,9 +92,9 @@ the outcome `Undecoded` after its steps, that the results of two targets
 differ in the bits of the return type (the low 32 bits for `w`, all 64 for
 `l`, and the low 8 or 16 for the sub-word types), or that the rv64 result of a
 `w` function is not sign extended, which its psABI requires of a return
-value. An unsat goal proves the function equivalent on the three targets. A
-sat goal prints the arguments, the outcome and PC of each target after its
-steps, and each result.
+value. An unsat goal proves the function equivalent on the three targets. For
+a sat goal, `result.txt` holds the arguments, the outcome and PC of each
+target after its steps, and each result.
 
 ### Preconditions
 
@@ -93,8 +104,8 @@ A comment of the form
 # requires: TERM
 ```
 
-in the lines before an exported function adds an assertion of the SMT-LIB
-term `TERM` over the parameters of the function. Preconditions state the
+in `func.ssa` adds an assertion of the SMT-LIB term `TERM` over the
+parameters of the function to the goal. Preconditions state the
 arguments on which the IL leaves the result unspecified, which differ between
 targets without a bug: division and remainder by zero, and the signed
 division of the most negative value by -1, which raises `#DE` on x86-64 and
@@ -104,8 +115,9 @@ gives a result on the other targets.
 
 The check uses the program mode of the isakit SMT backend
 (`docs/ai/using/SMT.md` in isakit): `--program` with `--emit=smt` fetches the
-instruction of each step at the PC, `--steps` chains the step relation, and
-`--flat-memory` makes the environment an array of bytes. The AArch64 step
+instruction of each step at the PC, `--steps` chains the step relation,
+`--flat-memory` makes the environment an array of bytes, and `--smt-prefix`
+keeps the symbols of the targets apart. The AArch64 step
 retires the hints that execute as NOPs, such as the `BTI` that QBE emits at
 the entry of each function.
 
@@ -113,8 +125,8 @@ the entry of each function.
 
 | Path | Contents |
 |---|---|
+| `Makefile` | the stages of each test, and `check` |
 | `tools/fetch-qbe.sh` | checks out and builds the pinned revision of QBE in `external/qbe` |
-| `tools/tv.py` | compiles the test cases, writes the queries, and runs them |
+| `tools/goal.py` | writes the goal of a test |
 | `configs/aarch64.yaml` | the AArch64 configuration |
-| `tests/` | test cases, one QBE IL file per area of the backends |
-| `out/` | outputs of `tools/tv.py` |
+| `tests/<category>/<function>/` | a test: `func.ssa` and the files generated from it |

@@ -17,8 +17,9 @@ restates what the code makes clear. Use natural prose. Avoid lists of examples
 if they are unnecessary (especially multiple examples), or cliche grammatical
 structures.
 
-The test cases in tests are QBE IL files. Each exported function of a file is
-checked on every target.
+Each test is a directory tests/<category>/<function> with the QBE IL of one
+function in func.ssa. The Makefile generates the other files of a test, and
+the assembly, goal.smt2, and result.txt of every test are committed.
 
 After a significant implementation, ask the user whether to begin a review
 loop. This will involve first writing a PATCH-<title>.md file that describes

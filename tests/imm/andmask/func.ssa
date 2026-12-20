@@ -1,0 +1,7 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function l $andmask(l %a) {
+@start
+	%r =l and %a, 1095216660735
+	ret %r
+}

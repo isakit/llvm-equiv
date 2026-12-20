@@ -1,0 +1,6 @@
+# Constants at the boundaries of the immediate forms of each target.
+
+export function w $signbit() {
+@start
+	ret 2147483648
+}
