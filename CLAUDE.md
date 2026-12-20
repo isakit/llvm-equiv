@@ -18,8 +18,9 @@ if they are unnecessary (especially multiple examples), or cliche grammatical
 structures.
 
 Each test is a directory tests/<category>/<function> with the QBE IL of one
-function in func.ssa. The Makefile generates the other files of a test, and
-the assembly, goal.smt2, and result.txt of every test are committed.
+function in func.ssa. The Makefile generates the other files of a test,
+including its README.md, and every file of a test except the objects is
+committed.
 
 After a significant implementation, ask the user whether to begin a review
 loop. This will involve first writing a PATCH-<title>.md file that describes

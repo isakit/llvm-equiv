@@ -1,7 +1,7 @@
 # Each test is a directory tests/<category>/<function> with the QBE IL of one
 # function in func.ssa. The rules below compile it for each target, emit the
-# SMT relation of each target with isakit, write the goal, and run z3. See
-# docs/ai/Design.md.
+# SMT relation of each target with isakit, write the goal, run z3, and write
+# a README that shows the files. See docs/ai/Design.md.
 
 QBE ?= external/qbe/qbe
 ISAKIT ?= ../isakit/build/isakit/bin/isakit
@@ -22,7 +22,7 @@ STEPS = $$(( $$($(LLVM_OBJDUMP) -d --no-show-raw-insn \
 SMT = $(ISAKIT) --program=$< --symbol=$(notdir $*) --emit=smt \
 	--steps=$(STEPS) --flat-memory
 
-check: $(TESTS:%=%/result.txt)
+check: $(TESTS:%=%/result.txt) $(TESTS:%=%/README.md)
 	@failed=0; for t in $(TESTS); do \
 	  r=$$(head -n 1 $$t/result.txt); \
 	  if [ "$$r" = unsat ]; then echo "$$t: equivalent"; \
@@ -69,8 +69,12 @@ check: $(TESTS:%=%/result.txt)
 	cat $^ | $(Z3) -in -T:$(TIMEOUT) | grep -v 'model is not available' > $@ \
 	  || true
 
+%/README.md: %/func.ssa %/x86_64.o %/aarch64.o %/riscv64.o %/goal.smt2 \
+	    %/result.txt
+	LLVM_OBJDUMP=$(LLVM_OBJDUMP) $(PYTHON) -I tools/readme.py $* > $@
+
 clean:
-	rm -f $(foreach t,$(TESTS),$t/*.o $t/*.smt2 $t/result.txt)
+	rm -f $(foreach t,$(TESTS),$t/*.o $t/*.smt2 $t/result.txt $t/README.md)
 
 .SECONDARY:
 .PHONY: check clean

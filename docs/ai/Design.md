@@ -37,14 +37,22 @@ goal.smt2
     | cat x86_64.smt2 aarch64.smt2 riscv64.smt2 goal.smt2 | z3 -in
     v
 result.txt: unsat (equivalent), or sat and a counterexample
+    | tools/readme.py
+    v
+README.md: links to the files, the QBE IL, the listings, the goal, and
+           the result
 ```
 
 `make` prints each command, and `make check` builds every `result.txt` and
-reports each test. A single stage of a test is a target of its own, such as
-`make tests/branch/absw/aarch64.smt2`. The assembly, the goals, and the
-results are committed, and so are the relations of `tests/branch/absw`. The
-other relations are generated, since each holds 100 to 200 KB and records the
-isakit version that wrote it.
+`README.md` and reports each test. A single stage of a test is a target of
+its own, such as `make tests/branch/absw/aarch64.smt2`. Every file of a test
+except the objects is committed, so that the READMEs link to the assembly
+and the relations. Each relation holds 100 to 200 KB and records the isakit
+version that wrote it.
+
+The listings of a README come from `llvm-objdump` of the objects, up to the
+size of the function, with AArch64 and RV64 instructions as words and x86-64
+instructions as bytes in memory order.
 
 The prefix of each relation keeps the symbols of the three targets apart, so
 that the relations and the goal concatenate into one solver context. RV64
@@ -128,5 +136,6 @@ the entry of each function.
 | `Makefile` | the stages of each test, and `check` |
 | `tools/fetch-qbe.sh` | checks out and builds the pinned revision of QBE in `external/qbe` |
 | `tools/goal.py` | writes the goal of a test |
+| `tools/readme.py` | writes the README of a test |
 | `configs/aarch64.yaml` | the AArch64 configuration |
-| `tests/<category>/<function>/` | a test: `func.ssa` and the files generated from it |
+| `tests/<category>/<function>/` | a test: `func.ssa` and the files generated from it, including its `README.md` |
