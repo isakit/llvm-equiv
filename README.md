@@ -1,4 +1,4 @@
-# QBE Translation Validation
+# QBE Equivalence Checking
 
 This demo uses ISAKit-derived SMT semantics to prove cross-ISA equivalence
 between three architectures that the QBE compiler can generate code for

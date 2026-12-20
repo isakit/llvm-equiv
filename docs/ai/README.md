@@ -1,4 +1,4 @@
-# qbe-tv documentation
+# qbe-equiv documentation
 
 These docs are meant to be read by AI agents.
 

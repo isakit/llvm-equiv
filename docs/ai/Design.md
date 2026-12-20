@@ -1,6 +1,6 @@
-# qbe-tv Design
+# qbe-equiv Design
 
-qbe-tv compiles each exported function of a QBE IL file for amd64_sysv,
+qbe-equiv compiles each exported function of a QBE IL file for amd64_sysv,
 arm64, and rv64, and proves with an SMT solver that the three machine code
 functions return the same value for every argument the IL allows. The
 semantics of the machine code are the SMT relations that isakit generates
