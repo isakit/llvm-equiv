@@ -8,15 +8,17 @@ from the Intel, Arm, and RISC-V specifications. A counterexample is a set of
 arguments on which two targets disagree, which points to a bug in one of the
 LLVM backends, in the specification, or in isakit.
 
-Every target compiles the same IR, so the check covers the LLVM backends and
-not the optimizations of the IR, which `llc` does not run. The check needs no
-semantics of the IR. Three targets that agree on every argument within the
-preconditions of a function compute the function as written, unless all
-three backends share the same mistake. LLVM IR leaves the result of many
-operations undefined as poison, such as a shift by at least the width of its
-operand or an overflow of an `add nsw`, and the backends may then disagree
-without a bug. The tests avoid these operations, or state the arguments that
-reach them in a precondition.
+Every target compiles the same IR, and the middle-end pipeline of `opt` does
+not run, so the check covers code generation. The IR passes and the
+SelectionDAG combines of `llc` that do not depend on the target are common to
+the three targets, so a mistake in them may show in all three. The check needs
+no semantics of the IR. Three targets that agree on every argument within the
+preconditions of a function compute the function as written, unless all three
+backends share the same mistake. LLVM IR leaves the result of many operations
+undefined as poison, such as a shift by at least the width of its operand or
+an overflow of an `add nsw`, and the backends may then disagree without a bug.
+The tests avoid these operations, or state the arguments that reach them in a
+precondition.
 
 ## Pipeline
 
@@ -85,10 +87,12 @@ sysroot for x86-64 and RV64, and `configs/aarch64.yaml` for AArch64, which is
 so the roots are exactly the instruction words of the program.
 
 Each relation runs one step more than the function has instructions, which
-bounds every path through a function without loops, so that the return to
-an address outside the function shows as the outcome `Undecoded`. The memory
-is a flat array of bytes, so that the reload of a spilled value or a saved
-register returns the stored value.
+bounds every path through a function without loops, so that the return to an
+address outside the function shows as the outcome `Undecoded`. The
+instructions are counted over `.text`, which holds only the function, since
+the local symbols of jump table targets end the disassembly of a symbol. The
+memory is a flat array of bytes, so that the reload of a spilled value or a
+saved register returns the stored value.
 
 ## The goal
 
@@ -110,7 +114,10 @@ addresses of its code or stack is outside what the check covers.
 
 The memory at entry holds the bytes of each allocated, non-executable section
 of the program other than the unwind tables, at the addresses where the
-program is linked. The rest of the memory is free.
+program is linked. The rest of the memory is free. `goal.py` stops with an
+error for a writable section, since a global variable may hold another value
+than its initializer when the function is called, and the goal has no
+variable that the memories of the three targets share.
 
 The bits of an argument register above the width of its parameter follow the
 extension attribute of the parameter, as `llc` lowers it for the target. A

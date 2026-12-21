@@ -43,13 +43,15 @@ def listing(elf, symbol, words):
         fields = line.split()
         if len(fields) == 4 and fields[3] == symbol:
             start, size = int(fields[0], 16), int(fields[1], 16)
-    out = run(OBJDUMP, "-d", f"--disassemble-symbols={symbol}", str(elf))
+    out = run(OBJDUMP, "-d", "-j", ".text", str(elf))
     rows = []
     for line in out.splitlines():
         m = LINE.match(line)
         if not m:
             continue
         address = int(m.group(1), 16)
+        if address < start:
+            continue
         if size is not None and address >= start + size:
             break
         data = m.group(2).split()

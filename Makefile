@@ -16,10 +16,12 @@ Z3 ?= z3
 PYTHON ?= python3
 TIMEOUT ?= 300
 
+ifneq ($(MAKECMDGOALS),clean)
 LLC_VERSION := $(shell $(LLC) --version 2>/dev/null | \
 	sed -n 's/.*LLVM version \([0-9]*\)\..*/\1/p')
 ifneq ($(LLC_VERSION),$(LLVM_VERSION))
 $(error $(LLC) is not LLVM $(LLVM_VERSION))
+endif
 endif
 
 SYSROOT := $(shell $(ISAKIT) --print-sysroot)
@@ -30,8 +32,9 @@ FUNC = $(notdir $(@D))
 
 # The number of steps of a relation is one more than the number of
 # instructions of the function, which bounds its paths when it has no loops.
-STEPS = $$(( $$($(LLVM_OBJDUMP) -d --no-show-raw-insn \
-	--disassemble-symbols=$(FUNC) $< | grep -cE '^ +[0-9a-f]+:') + 1 ))
+# The function is the only code of .text.
+STEPS = $$(( $$($(LLVM_OBJDUMP) -d --no-show-raw-insn -j .text $< | \
+	grep -cE '^ +[0-9a-f]+:') + 1 ))
 
 SMT = $(ISAKIT) --program=$< --symbol=$(FUNC) --emit=smt \
 	--steps=$(STEPS) --flat-memory
@@ -71,7 +74,7 @@ check: $(TESTS:%=%/result.txt) $(TESTS:%=%/README.md)
 	$(SMT) --target=x86_64 --config=$(SYSROOT)/x86_64/configs/user.yaml \
 	  --smt-prefix=x86_64. -o $@
 
-%/aarch64.smt2: %/aarch64.elf
+%/aarch64.smt2: %/aarch64.elf configs/aarch64.yaml
 	$(SMT) --target=aarch64 --config=configs/aarch64.yaml \
 	  --smt-prefix=aarch64. -o $@
 
@@ -80,7 +83,7 @@ check: $(TESTS:%=%/result.txt) $(TESTS:%=%/README.md)
 	  --smt-prefix=riscv64. -o $@
 
 %/goal.smt2: %/func.ll %/x86_64.elf %/aarch64.elf %/riscv64.elf \
-	    %/x86_64.smt2 %/aarch64.smt2 %/riscv64.smt2
+	    %/x86_64.smt2 %/aarch64.smt2 %/riscv64.smt2 tools/goal.py
 	$(PYTHON) -I tools/goal.py $* > $@
 
 # The model after unsat does not exist, and z3 reports that.
@@ -89,7 +92,7 @@ check: $(TESTS:%=%/result.txt) $(TESTS:%=%/README.md)
 	  || true
 
 %/README.md: %/func.ll %/x86_64.elf %/aarch64.elf %/riscv64.elf \
-	    %/goal.smt2 %/result.txt
+	    %/goal.smt2 %/result.txt tools/readme.py
 	LLC=$(LLC) LLVM_OBJDUMP=$(LLVM_OBJDUMP) LLVM_NM=$(LLVM_NM) \
 	  $(PYTHON) -I tools/readme.py $* > $@
 

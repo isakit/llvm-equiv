@@ -51,8 +51,9 @@ class Elf:
     def __init__(self, data):
         shoff, = struct.unpack_from("<Q", data, 0x28)
         shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
-        headers = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize)
-                   for i in range(shnum)]
+        headers = [
+            struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize)
+            for i in range(shnum)]
 
         def string(table, offset):
             start = headers[table][4] + offset
@@ -72,13 +73,18 @@ class Elf:
                     self.symbols[string(link, sname)] = value
 
     def data(self):
-        """Returns the address and the bytes of each section that the program
-        may read as data, which excludes the code and the unwind tables."""
-        PROGBITS, ALLOC, EXEC = 1, 0x2, 0x4
-        return [(addr, content)
-                for name, type, flags, addr, content in self.sections
-                if type == PROGBITS and flags & ALLOC and not flags & EXEC
-                and not name.startswith(".eh_frame") and content]
+        """Returns the address and the bytes of each data section, which
+        excludes the code and the unwind tables."""
+        PROGBITS, WRITE, ALLOC, EXEC = 1, 0x1, 0x2, 0x4
+        sections = [(name, flags, addr, content)
+                    for name, type, flags, addr, content in self.sections
+                    if type == PROGBITS and flags & ALLOC and not flags & EXEC
+                    and not name.startswith(".eh_frame") and content]
+        for name, flags, _, _ in sections:
+            if flags & WRITE:
+                sys.exit(f"error: the writable section {name} is not "
+                         "supported")
+        return [(addr, content) for _, _, addr, content in sections]
 
 
 class Target:
@@ -296,8 +302,9 @@ def main():
             goal.append(f"(= {first} {low(r, width)})")
         for t, r in results:
             if ret_ext and width < t.ext:
+                signed = ret_ext == "signext"
                 goal.append(f"(= {low(r, t.ext)} "
-                            f"{extend(low(r, width), width, ret_ext == 'signext', t.ext)})")
+                            f"{extend(low(r, width), width, signed, t.ext)})")
     out.append("")
     out.append("; Every target returns to the return address after its steps, "
                "which is outside")
