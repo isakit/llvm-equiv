@@ -1,18 +1,17 @@
-.text
-.balign 16
-.globl csltw
-csltw:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	slt a0, a0, a1
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	csltw                           # -- Begin function csltw
+	.p2align	1
+	.type	csltw,@function
+csltw:                                  # @csltw
+	.cfi_startproc
+# %bb.0:
+	slt	a0, a0, a1
 	ret
-.type csltw, @function
-.size csltw, .-csltw
-/* end function csltw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	csltw, .Lfunc_end0-csltw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

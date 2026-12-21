@@ -1,15 +1,16 @@
-.text
-.balign 16
-.globl extsw
-extsw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	extsw                           // -- Begin function extsw
+	.p2align	2
+	.type	extsw,@function
+extsw:                                  // @extsw
+	.cfi_startproc
+// %bb.0:
+                                        // kill: def $w0 killed $w0 def $x0
 	sxtw	x0, w0
-	ldp	x29, x30, [sp], 16
 	ret
-.type extsw, @function
-.size extsw, .-extsw
-/* end function extsw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	extsw, .Lfunc_end0-extsw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

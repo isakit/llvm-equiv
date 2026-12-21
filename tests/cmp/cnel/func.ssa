@@ -1,7 +1,0 @@
-# Signed and unsigned comparisons of words and longs.
-
-export function w $cnel(l %a, l %b) {
-@start
-	%r =w cnel %a, %b
-	ret %r
-}

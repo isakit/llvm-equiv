@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl extsb
-extsb:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	extsb                           // -- Begin function extsb
+	.p2align	2
+	.type	extsb,@function
+extsb:                                  // @extsb
+	.cfi_startproc
+// %bb.0:
 	sxtb	w0, w0
-	ldp	x29, x30, [sp], 16
 	ret
-.type extsb, @function
-.size extsb, .-extsb
-/* end function extsb */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	extsb, .Lfunc_end0-extsb
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

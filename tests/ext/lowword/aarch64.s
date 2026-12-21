@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl lowword
-lowword:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	lowword                         // -- Begin function lowword
+	.p2align	2
+	.type	lowword,@function
+lowword:                                // @lowword
+	.cfi_startproc
+// %bb.0:
 	add	w0, w0, w1
-	ldp	x29, x30, [sp], 16
 	ret
-.type lowword, @function
-.size lowword, .-lowword
-/* end function lowword */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	lowword, .Lfunc_end0-lowword
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

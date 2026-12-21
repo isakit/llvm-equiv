@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl mulw
-mulw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	mulw                            // -- Begin function mulw
+	.p2align	2
+	.type	mulw,@function
+mulw:                                   // @mulw
+	.cfi_startproc
+// %bb.0:
 	mul	w0, w0, w1
-	ldp	x29, x30, [sp], 16
 	ret
-.type mulw, @function
-.size mulw, .-mulw
-/* end function mulw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	mulw, .Lfunc_end0-mulw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

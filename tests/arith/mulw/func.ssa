@@ -1,8 +1,0 @@
-# Integer arithmetic on words and longs. Shift amounts are taken modulo the
-# width of the result.
-
-export function w $mulw(w %a, w %b) {
-@start
-	%r =w mul %a, %b
-	ret %r
-}

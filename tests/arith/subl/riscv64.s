@@ -1,18 +1,17 @@
-.text
-.balign 16
-.globl subl
-subl:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	sub a0, a0, a1
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	subl                            # -- Begin function subl
+	.p2align	1
+	.type	subl,@function
+subl:                                   # @subl
+	.cfi_startproc
+# %bb.0:
+	sub	a0, a0, a1
 	ret
-.type subl, @function
-.size subl, .-subl
-/* end function subl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	subl, .Lfunc_end0-subl
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

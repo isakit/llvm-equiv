@@ -1,20 +1,19 @@
-.text
-.balign 16
-.globl bitsl
-bitsl:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	and t0, a0, a1
-	or t0, a2, t0
-	xor a0, a0, t0
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	bitsl                           # -- Begin function bitsl
+	.p2align	1
+	.type	bitsl,@function
+bitsl:                                  # @bitsl
+	.cfi_startproc
+# %bb.0:
+	and	a1, a1, a0
+	or	a1, a1, a2
+	xor	a0, a0, a1
 	ret
-.type bitsl, @function
-.size bitsl, .-bitsl
-/* end function bitsl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	bitsl, .Lfunc_end0-bitsl
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

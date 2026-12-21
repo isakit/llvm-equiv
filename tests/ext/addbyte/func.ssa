@@ -1,8 +1,0 @@
-# Extensions, sub-word parameters, and longs used as words.
-
-export function w $addbyte(w %a, sb %b) {
-@start
-	%bw =w extsb %b
-	%r =w add %a, %bw
-	ret %r
-}

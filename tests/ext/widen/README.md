@@ -5,78 +5,66 @@
 | Function | `widen` |
 | Category | [ext](..) |
 | Result | equivalent ([result.txt](result.txt)) |
-| QBE IL | [func.ssa](func.ssa) |
+| LLVM IR | [func.ll](func.ll) |
+| Compiler | llc 19.1.7 |
 | Goal | [goal.smt2](goal.smt2) |
 
 | Target | Instructions | Steps | Assembly | Relation |
 |---|---|---|---|---|
-| x86-64 | 5 | 6 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (72 KB) |
-| AArch64 | 7 | 8 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (81 KB) |
-| RV64 | 10 | 11 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (143 KB) |
+| x86-64 | 3 | 4 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (40 KB) |
+| AArch64 | 3 | 4 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (11 KB) |
+| RV64 | 2 | 3 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (4 KB) |
 
-## QBE IL
+## LLVM IR
 
-```
-# Extensions, sub-word parameters, and longs used as words.
+```llvm
+; Extensions, narrow parameters, and truncations.
 
-export function l $widen(w %a, w %b) {
-@start
-	%s =w add %a, %b
-	%r =l extsw %s
-	ret %r
+define i64 @widen(i32 signext %a, i32 signext %b) {
+  %s = add i32 %a, %b
+  %r = sext i32 %s to i64
+  ret i64 %r
 }
 ```
 
 ## x86-64
 
 ```
-0x00  f30f1efa  endbr64
-0x04  89f8      movl   %edi, %eax
-0x06  01f0      addl   %esi, %eax
-0x08  4863c0    movslq %eax, %rax
-0x0b  c3        retq
+0x10000  01f7    addl   %esi, %edi
+0x10002  4863c7  movslq %edi, %rax
+0x10005  c3      retq
 ```
 
 ## AArch64
 
 ```
-0x00  d503245f  bti    c
-0x04  a9bf7bfd  stp    x29, x30, [sp, #-0x10]!
-0x08  910003fd  mov    x29, sp
-0x0c  0b010000  add    w0, w0, w1
-0x10  93407c00  sxtw   x0, w0
-0x14  a8c17bfd  ldp    x29, x30, [sp], #0x10
-0x18  d65f03c0  ret
+0x10000  0b010008  add    w8, w0, w1
+0x10004  93407d00  sxtw   x0, w8
+0x10008  d65f03c0  ret
 ```
 
 ## RV64
 
 ```
-0x00  fe813823  sd     s0, -0x10(sp)
-0x04  fe113c23  sd     ra, -0x8(sp)
-0x08  ff010413  addi   s0, sp, -0x10
-0x0c  1141      addi   sp, sp, -0x10
-0x0e  00b502bb  addw   t0, a0, a1
-0x12  0002851b  sext.w a0, t0
-0x16  01040113  addi   sp, s0, 0x10
-0x1a  00843083  ld     ra, 0x8(s0)
-0x1e  6000      ld     s0, 0x0(s0)
-0x20  8082      ret
+0x10000  9d2d  addw   a0, a0, a1
+0x10002  8082  ret
 ```
 
 ## Goal
 
 ```smt2
-; The goal of l $widen(w %a, w %b).
+; The goal of i64 @widen(i32 signext %a, i32 signext %b).
 ;
-; Each target starts at widen loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at widen with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 32))
 (declare-const b (_ BitVec 32))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; widen is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -102,10 +90,9 @@ export function l $widen(w %a, w %b) {
 (assert (= ((_ extract 31 0) (select x86_64.s0.GPR #b00110)) b))
 
 ; The entry state of aarch64.
+; widen is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
@@ -114,32 +101,34 @@ export function l $widen(w %a, w %b) {
 (assert (= ((_ extract 31 0) (select aarch64.s0.R #b00001)) b))
 
 ; The entry state of riscv64.
+; widen is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
-; The parameter %a is in a0, sign extended.
+; The parameter %a is in a0, sign extended to 64 bits.
 (assert (= riscv64.s0.x10 ((_ sign_extend 32) a)))
-; The parameter %b is in a1, sign extended.
+; The parameter %b is in a1, sign extended to 64 bits.
 (assert (= riscv64.s0.x11 ((_ sign_extend 32) b)))
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome6 x86_64.Outcome.Undecoded)
-  (= x86_64.s6.RIP #x0000000000040000)
-  (= aarch64.outcome8 aarch64.Outcome.Undecoded)
-  (= aarch64.s8.PC #x0000000000040000)
-  (= riscv64.outcome11 riscv64.Outcome.Undecoded)
-  (= riscv64.s11.PC #x0000000000040000)
-  (= (select x86_64.s6.GPR #b00000) (select aarch64.s8.R #b00000))
-  (= (select x86_64.s6.GPR #b00000) riscv64.s11.x10)
+  (= x86_64.outcome4 x86_64.Outcome.Undecoded)
+  (= x86_64.s4.RIP #x0000000000040000)
+  (= aarch64.outcome4 aarch64.Outcome.Undecoded)
+  (= aarch64.s4.PC #x0000000000040000)
+  (= riscv64.outcome3 riscv64.Outcome.Undecoded)
+  (= riscv64.s3.PC #x0000000000040000)
+  (= (select x86_64.s4.GPR #b00000) (select aarch64.s4.R #b00000))
+  (= (select x86_64.s4.GPR #b00000) riscv64.s3.x10)
 )))
 (check-sat)
-(get-value (a b x86_64.outcome6 x86_64.s6.RIP aarch64.outcome8 aarch64.s8.PC riscv64.outcome11 riscv64.s11.PC (select x86_64.s6.GPR #b00000) (select aarch64.s8.R #b00000) riscv64.s11.x10))
+(get-value (a b x86_64.outcome4 x86_64.s4.RIP aarch64.outcome4 aarch64.s4.PC riscv64.outcome3 riscv64.s3.PC (select x86_64.s4.GPR #b00000) (select aarch64.s4.R #b00000) riscv64.s3.x10))
 ```
 
 ## Result

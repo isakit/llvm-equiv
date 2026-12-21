@@ -1,19 +1,16 @@
-.text
-.balign 16
-.globl absw
-absw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	absw                            // -- Begin function absw
+	.p2align	2
+	.type	absw,@function
+absw:                                   // @absw
+	.cfi_startproc
+// %bb.0:                               // %start
 	cmp	w0, #0
-	bge	.L2
-	mov	w1, #0
-	sub	w0, w1, w0
-.L2:
-	ldp	x29, x30, [sp], 16
+	cneg	w0, w0, mi
 	ret
-.type absw, @function
-.size absw, .-absw
-/* end function absw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	absw, .Lfunc_end0-absw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

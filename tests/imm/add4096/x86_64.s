@@ -1,13 +1,16 @@
-.text
-.balign 16
-.globl add4096
-add4096:
-	endbr64
-	movl %edi, %eax
-	addl $4096, %eax
-	ret
-.type add4096, @function
-.size add4096, .-add4096
-/* end function add4096 */
-
-.section .note.GNU-stack,"",@progbits
+	.text
+	.file	"func.ll"
+	.globl	add4096                         # -- Begin function add4096
+	.p2align	4, 0x90
+	.type	add4096,@function
+add4096:                                # @add4096
+	.cfi_startproc
+# %bb.0:
+                                        # kill: def $edi killed $edi def $rdi
+	leal	4096(%rdi), %eax
+	retq
+.Lfunc_end0:
+	.size	add4096, .Lfunc_end0-add4096
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

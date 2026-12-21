@@ -1,15 +1,16 @@
-.text
-.balign 16
-.globl shrl
-shrl:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	shrl                            // -- Begin function shrl
+	.p2align	2
+	.type	shrl,@function
+shrl:                                   // @shrl
+	.cfi_startproc
+// %bb.0:
+                                        // kill: def $w1 killed $w1 def $x1
 	lsr	x0, x0, x1
-	ldp	x29, x30, [sp], 16
 	ret
-.type shrl, @function
-.size shrl, .-shrl
-/* end function shrl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	shrl, .Lfunc_end0-shrl
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -1,31 +1,25 @@
-.text
-.balign 16
-.globl signw
-signw:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	li t0, 0
-	slt t0, t0, a0
-	bnez t0, .L4
-	xor t0, a0, 0
-	seqz t0, t0
-	bnez t0, .L3
-	li a0, -1
-	j .L5
-.L3:
-	li a0, 0
-	j .L5
-.L4:
-	li a0, 1
-.L5:
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	signw                           # -- Begin function signw
+	.p2align	1
+	.type	signw,@function
+signw:                                  # @signw
+	.cfi_startproc
+# %bb.0:                                # %start
+	blez	a0, .LBB0_3
+# %bb.1:                                # %pos
+	li	a0, 1
+.LBB0_2:                                # %zero
 	ret
-.type signw, @function
-.size signw, .-signw
-/* end function signw */
-
-.section .note.GNU-stack,"",@progbits
+.LBB0_3:                                # %notpos
+	beqz	a0, .LBB0_2
+# %bb.4:                                # %negative
+	li	a0, -1
+	ret
+.Lfunc_end0:
+	.size	signw, .Lfunc_end0-signw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

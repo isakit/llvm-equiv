@@ -1,13 +1,15 @@
-; The goal of l $umaxl(l %a, l %b).
+; The goal of i64 @umaxl(i64 %a, i64 %b).
 ;
-; Each target starts at umaxl loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at umaxl with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 64))
 (declare-const b (_ BitVec 64))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; umaxl is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -33,10 +35,9 @@
 (assert (= (select x86_64.s0.GPR #b00110) b))
 
 ; The entry state of aarch64.
+; umaxl is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
@@ -45,10 +46,11 @@
 (assert (= (select aarch64.s0.R #b00001) b))
 
 ; The entry state of riscv64.
+; umaxl is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
 ; The parameter %a is in a0.
@@ -58,16 +60,17 @@
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome8 x86_64.Outcome.Undecoded)
-  (= x86_64.s8.RIP #x0000000000040000)
-  (= aarch64.outcome9 aarch64.Outcome.Undecoded)
-  (= aarch64.s9.PC #x0000000000040000)
-  (= riscv64.outcome13 riscv64.Outcome.Undecoded)
-  (= riscv64.s13.PC #x0000000000040000)
-  (= (select x86_64.s8.GPR #b00000) (select aarch64.s9.R #b00000))
-  (= (select x86_64.s8.GPR #b00000) riscv64.s13.x10)
+  (= x86_64.outcome7 x86_64.Outcome.Undecoded)
+  (= x86_64.s7.RIP #x0000000000040000)
+  (= aarch64.outcome4 aarch64.Outcome.Undecoded)
+  (= aarch64.s4.PC #x0000000000040000)
+  (= riscv64.outcome5 riscv64.Outcome.Undecoded)
+  (= riscv64.s5.PC #x0000000000040000)
+  (= (select x86_64.s7.GPR #b00000) (select aarch64.s4.R #b00000))
+  (= (select x86_64.s7.GPR #b00000) riscv64.s5.x10)
 )))
 (check-sat)
-(get-value (a b x86_64.outcome8 x86_64.s8.RIP aarch64.outcome9 aarch64.s9.PC riscv64.outcome13 riscv64.s13.PC (select x86_64.s8.GPR #b00000) (select aarch64.s9.R #b00000) riscv64.s13.x10))
+(get-value (a b x86_64.outcome7 x86_64.s7.RIP aarch64.outcome4 aarch64.s4.PC riscv64.outcome5 riscv64.s5.PC (select x86_64.s7.GPR #b00000) (select aarch64.s4.R #b00000) riscv64.s5.x10))

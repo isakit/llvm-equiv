@@ -1,7 +1,0 @@
-# Extensions, sub-word parameters, and longs used as words.
-
-export function l $extuw(w %a) {
-@start
-	%r =l extuw %a
-	ret %r
-}

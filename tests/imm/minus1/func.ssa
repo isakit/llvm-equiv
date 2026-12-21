@@ -1,6 +1,0 @@
-# Constants at the boundaries of the immediate forms of each target.
-
-export function l $minus1() {
-@start
-	ret -1
-}

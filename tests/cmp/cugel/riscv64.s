@@ -1,19 +1,18 @@
-.text
-.balign 16
-.globl cugel
-cugel:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	sltu t0, a0, a1
-	xor a0, t0, 1
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	cugel                           # -- Begin function cugel
+	.p2align	1
+	.type	cugel,@function
+cugel:                                  # @cugel
+	.cfi_startproc
+# %bb.0:
+	sltu	a0, a0, a1
+	xori	a0, a0, 1
 	ret
-.type cugel, @function
-.size cugel, .-cugel
-/* end function cugel */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	cugel, .Lfunc_end0-cugel
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -1,19 +1,19 @@
-.text
-.balign 16
-.globl orhigh
-orhigh:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	li t0, 4294967296
-	or a0, a0, t0
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	orhigh                          # -- Begin function orhigh
+	.p2align	1
+	.type	orhigh,@function
+orhigh:                                 # @orhigh
+	.cfi_startproc
+# %bb.0:
+	li	a1, 1
+	slli	a1, a1, 32
+	or	a0, a0, a1
 	ret
-.type orhigh, @function
-.size orhigh, .-orhigh
-/* end function orhigh */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	orhigh, .Lfunc_end0-orhigh
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

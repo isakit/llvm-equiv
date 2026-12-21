@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl shlw
-shlw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	shlw                            // -- Begin function shlw
+	.p2align	2
+	.type	shlw,@function
+shlw:                                   // @shlw
+	.cfi_startproc
+// %bb.0:
 	lsl	w0, w0, w1
-	ldp	x29, x30, [sp], 16
 	ret
-.type shlw, @function
-.size shlw, .-shlw
-/* end function shlw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	shlw, .Lfunc_end0-shlw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

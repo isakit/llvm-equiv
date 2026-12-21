@@ -1,6 +1,6 @@
-This repository checks that QBE compiles functions of its IL to equivalent
-machine code for x86-64, AArch64, and RV64, using SMT relations that isakit
-generates from the vendor specifications. docs/ai/Design.md describes the
+This repository checks that the LLVM backends compile functions of LLVM IR to
+equivalent machine code for x86-64, AArch64, and RV64, using SMT relations that
+isakit generates from the vendor specifications. docs/ai/Design.md describes the
 approach.
 
 Keep code and comments minimal. Comments should only describe the current code,
@@ -17,10 +17,10 @@ restates what the code makes clear. Use natural prose. Avoid lists of examples
 if they are unnecessary (especially multiple examples), or cliche grammatical
 structures.
 
-Each test is a directory tests/<category>/<function> with the QBE IL of one
-function in func.ssa. The Makefile generates the other files of a test,
-including its README.md, and every file of a test except the objects is
-committed.
+Each test is a directory tests/<category>/<function> with the LLVM IR of one
+function in func.ll. The Makefile generates the other files of a test,
+including its README.md, and every file of a test except the objects and the
+linked programs is committed.
 
 After a significant implementation, ask the user whether to begin a review
 loop. This will involve first writing a PATCH-<title>.md file that describes

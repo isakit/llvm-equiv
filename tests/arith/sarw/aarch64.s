@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl sarw
-sarw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	sarw                            // -- Begin function sarw
+	.p2align	2
+	.type	sarw,@function
+sarw:                                   // @sarw
+	.cfi_startproc
+// %bb.0:
 	asr	w0, w0, w1
-	ldp	x29, x30, [sp], 16
 	ret
-.type sarw, @function
-.size sarw, .-sarw
-/* end function sarw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	sarw, .Lfunc_end0-sarw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

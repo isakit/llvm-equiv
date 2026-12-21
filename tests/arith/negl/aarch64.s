@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl negl
-negl:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	negl                            // -- Begin function negl
+	.p2align	2
+	.type	negl,@function
+negl:                                   // @negl
+	.cfi_startproc
+// %bb.0:
 	neg	x0, x0
-	ldp	x29, x30, [sp], 16
 	ret
-.type negl, @function
-.size negl, .-negl
-/* end function negl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	negl, .Lfunc_end0-negl
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

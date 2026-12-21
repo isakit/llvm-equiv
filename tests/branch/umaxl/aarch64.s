@@ -1,18 +1,16 @@
-.text
-.balign 16
-.globl umaxl
-umaxl:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	umaxl                           // -- Begin function umaxl
+	.p2align	2
+	.type	umaxl,@function
+umaxl:                                  // @umaxl
+	.cfi_startproc
+// %bb.0:                               // %start
 	cmp	x0, x1
-	bhi	.L2
-	mov	x0, x1
-.L2:
-	ldp	x29, x30, [sp], 16
+	csel	x0, x0, x1, hi
 	ret
-.type umaxl, @function
-.size umaxl, .-umaxl
-/* end function umaxl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	umaxl, .Lfunc_end0-umaxl
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

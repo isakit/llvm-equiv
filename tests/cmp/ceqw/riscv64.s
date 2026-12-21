@@ -1,19 +1,18 @@
-.text
-.balign 16
-.globl ceqw
-ceqw:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	xor t0, a0, a1
-	seqz a0, t0
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	ceqw                            # -- Begin function ceqw
+	.p2align	1
+	.type	ceqw,@function
+ceqw:                                   # @ceqw
+	.cfi_startproc
+# %bb.0:
+	xor	a0, a0, a1
+	seqz	a0, a0
 	ret
-.type ceqw, @function
-.size ceqw, .-ceqw
-/* end function ceqw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	ceqw, .Lfunc_end0-ceqw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

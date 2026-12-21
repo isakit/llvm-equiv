@@ -5,77 +5,66 @@
 | Function | `andmask` |
 | Category | [imm](..) |
 | Result | equivalent ([result.txt](result.txt)) |
-| QBE IL | [func.ssa](func.ssa) |
+| LLVM IR | [func.ll](func.ll) |
+| Compiler | llc 19.1.7 |
 | Goal | [goal.smt2](goal.smt2) |
 
 | Target | Instructions | Steps | Assembly | Relation |
 |---|---|---|---|---|
-| x86-64 | 4 | 5 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (52 KB) |
-| AArch64 | 7 | 8 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (79 KB) |
-| RV64 | 12 | 13 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (177 KB) |
+| x86-64 | 3 | 4 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (37 KB) |
+| AArch64 | 2 | 3 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (7 KB) |
+| RV64 | 5 | 6 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (14 KB) |
 
-## QBE IL
+## LLVM IR
 
-```
-# Constants at the boundaries of the immediate forms of each target.
+```llvm
+; Constants at the boundaries of the immediate forms of each target.
 
-export function l $andmask(l %a) {
-@start
-	%r =l and %a, 1095216660735
-	ret %r
+define i64 @andmask(i64 %a) {
+  %r = and i64 %a, 1095216660735
+  ret i64 %r
 }
 ```
 
 ## x86-64
 
 ```
-0x00  f30f1efa            endbr64
-0x04  48b8ff000000ff0000  00     movabsq $0xff000000ff, %rax # imm = 0xFF000000FF
-0x0e  4821f8              andq   %rdi, %rax
-0x11  c3                  retq
+0x10000  48b8ff000000ff0000  00     movabsq $0xff000000ff, %rax # imm = 0xFF000000FF
+0x1000a  4821f8              andq   %rdi, %rax
+0x1000d  c3                  retq
 ```
 
 ## AArch64
 
 ```
-0x00  d503245f  bti    c
-0x04  a9bf7bfd  stp    x29, x30, [sp, #-0x10]!
-0x08  910003fd  mov    x29, sp
-0x0c  b2001fe1  mov    x1, #0xff000000ff // =1095216660735
-0x10  8a010000  and    x0, x0, x1
-0x14  a8c17bfd  ldp    x29, x30, [sp], #0x10
-0x18  d65f03c0  ret
+0x10000  92001c00  and    x0, x0, #0xff000000ff
+0x10004  d65f03c0  ret
 ```
 
 ## RV64
 
 ```
-0x00  fe813823  sd     s0, -0x10(sp)
-0x04  fe113c23  sd     ra, -0x8(sp)
-0x08  ff010413  addi   s0, sp, -0x10
-0x0c  1141      addi   sp, sp, -0x10
-0x0e  0ff00293  li     t0, 0xff
-0x12  1282      slli   t0, t0, 0x20
-0x14  0ff28293  addi   t0, t0, 0xff
-0x18  00557533  and    a0, a0, t0
-0x1c  01040113  addi   sp, s0, 0x10
-0x20  00843083  ld     ra, 0x8(s0)
-0x24  6000      ld     s0, 0x0(s0)
-0x26  8082      ret
+0x10000  0ff00593  li     a1, 0xff
+0x10004  1582      slli   a1, a1, 0x20
+0x10006  0ff58593  addi   a1, a1, 0xff
+0x1000a  8d6d      and    a0, a0, a1
+0x1000c  8082      ret
 ```
 
 ## Goal
 
 ```smt2
-; The goal of l $andmask(l %a).
+; The goal of i64 @andmask(i64 %a).
 ;
-; Each target starts at andmask loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at andmask with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 64))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; andmask is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -99,20 +88,20 @@ export function l $andmask(l %a) {
 (assert (= (select x86_64.s0.GPR #b00111) a))
 
 ; The entry state of aarch64.
+; andmask is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
 (assert (= (select aarch64.s0.R #b00000) a))
 
 ; The entry state of riscv64.
+; andmask is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
 ; The parameter %a is in a0.
@@ -120,19 +109,20 @@ export function l $andmask(l %a) {
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome5 x86_64.Outcome.Undecoded)
-  (= x86_64.s5.RIP #x0000000000040000)
-  (= aarch64.outcome8 aarch64.Outcome.Undecoded)
-  (= aarch64.s8.PC #x0000000000040000)
-  (= riscv64.outcome13 riscv64.Outcome.Undecoded)
-  (= riscv64.s13.PC #x0000000000040000)
-  (= (select x86_64.s5.GPR #b00000) (select aarch64.s8.R #b00000))
-  (= (select x86_64.s5.GPR #b00000) riscv64.s13.x10)
+  (= x86_64.outcome4 x86_64.Outcome.Undecoded)
+  (= x86_64.s4.RIP #x0000000000040000)
+  (= aarch64.outcome3 aarch64.Outcome.Undecoded)
+  (= aarch64.s3.PC #x0000000000040000)
+  (= riscv64.outcome6 riscv64.Outcome.Undecoded)
+  (= riscv64.s6.PC #x0000000000040000)
+  (= (select x86_64.s4.GPR #b00000) (select aarch64.s3.R #b00000))
+  (= (select x86_64.s4.GPR #b00000) riscv64.s6.x10)
 )))
 (check-sat)
-(get-value (a x86_64.outcome5 x86_64.s5.RIP aarch64.outcome8 aarch64.s8.PC riscv64.outcome13 riscv64.s13.PC (select x86_64.s5.GPR #b00000) (select aarch64.s8.R #b00000) riscv64.s13.x10))
+(get-value (a x86_64.outcome4 x86_64.s4.RIP aarch64.outcome3 aarch64.s3.PC riscv64.outcome6 riscv64.s6.PC (select x86_64.s4.GPR #b00000) (select aarch64.s3.R #b00000) riscv64.s6.x10))
 ```
 
 ## Result

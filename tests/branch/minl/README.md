@@ -5,87 +5,76 @@
 | Function | `minl` |
 | Category | [branch](..) |
 | Result | equivalent ([result.txt](result.txt)) |
-| QBE IL | [func.ssa](func.ssa) |
+| LLVM IR | [func.ll](func.ll) |
+| Compiler | llc 19.1.7 |
 | Goal | [goal.smt2](goal.smt2) |
 
 | Target | Instructions | Steps | Assembly | Relation |
 |---|---|---|---|---|
-| x86-64 | 5 | 6 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (71 KB) |
-| AArch64 | 8 | 9 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (111 KB) |
-| RV64 | 12 | 13 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (186 KB) |
+| x86-64 | 5 | 6 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (76 KB) |
+| AArch64 | 3 | 4 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (16 KB) |
+| RV64 | 3 | 4 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (8 KB) |
 
-## QBE IL
+## LLVM IR
 
-```
-# Conditional branches and phis.
+```llvm
+; Conditional branches and phis.
 
-export function l $minl(l %a, l %b) {
-@start
-	%c =w csltl %a, %b
-	jnz %c, @a, @b
-@a
-	jmp @done
-@b
-	jmp @done
-@done
-	%r =l phi @a %a, @b %b
-	ret %r
+define i64 @minl(i64 %a, i64 %b) {
+start:
+  %c = icmp slt i64 %a, %b
+  br i1 %c, label %first, label %second
+first:
+  br label %done
+second:
+  br label %done
+done:
+  %r = phi i64 [ %a, %first ], [ %b, %second ]
+  ret i64 %r
 }
 ```
 
 ## x86-64
 
 ```
-0x00  f30f1efa  endbr64
-0x04  4839f7    cmpq   %rsi, %rdi
-0x07  4889f8    movq   %rdi, %rax
-0x0a  480f4dc6  cmovgeq%rsi, %rax
-0x0e  c3        retq
+0x10000  4889f8  movq   %rdi, %rax
+0x10003  4839f7  cmpq   %rsi, %rdi
+0x10006  7c03    jl     0x1000b
+0x10008  4889f0  movq   %rsi, %rax
+0x1000b  c3      retq
 ```
 
 ## AArch64
 
 ```
-0x00  d503245f  bti    c
-0x04  a9bf7bfd  stp    x29, x30, [sp, #-0x10]!
-0x08  910003fd  mov    x29, sp
-0x0c  eb01001f  cmp    x0, x1
-0x10  5400004b  b.lt   0x18
-0x14  aa0103e0  mov    x0, x1
-0x18  a8c17bfd  ldp    x29, x30, [sp], #0x10
-0x1c  d65f03c0  ret
+0x10000  eb01001f  cmp    x0, x1
+0x10004  9a81b000  csel   x0, x0, x1, lt
+0x10008  d65f03c0  ret
 ```
 
 ## RV64
 
 ```
-0x00  fe813823  sd     s0, -0x10(sp)
-0x04  fe113c23  sd     ra, -0x8(sp)
-0x08  ff010413  addi   s0, sp, -0x10
-0x0c  1141      addi   sp, sp, -0x10
-0x0e  82ae      mv     t0, a1
-0x10  00552333  slt    t1, a0, t0
-0x14  00031363  bnez   t1, 0x1a
-0x18  8516      mv     a0, t0
-0x1a  01040113  addi   sp, s0, 0x10
-0x1e  00843083  ld     ra, 0x8(s0)
-0x22  6000      ld     s0, 0x0(s0)
-0x24  8082      ret
+0x10000  00b54363  blt    a0, a1, 0x10006
+0x10004  852e      mv     a0, a1
+0x10006  8082      ret
 ```
 
 ## Goal
 
 ```smt2
-; The goal of l $minl(l %a, l %b).
+; The goal of i64 @minl(i64 %a, i64 %b).
 ;
-; Each target starts at minl loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at minl with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 64))
 (declare-const b (_ BitVec 64))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; minl is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -111,10 +100,9 @@ export function l $minl(l %a, l %b) {
 (assert (= (select x86_64.s0.GPR #b00110) b))
 
 ; The entry state of aarch64.
+; minl is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
@@ -123,10 +111,11 @@ export function l $minl(l %a, l %b) {
 (assert (= (select aarch64.s0.R #b00001) b))
 
 ; The entry state of riscv64.
+; minl is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
 ; The parameter %a is in a0.
@@ -136,19 +125,20 @@ export function l $minl(l %a, l %b) {
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
   (= x86_64.outcome6 x86_64.Outcome.Undecoded)
   (= x86_64.s6.RIP #x0000000000040000)
-  (= aarch64.outcome9 aarch64.Outcome.Undecoded)
-  (= aarch64.s9.PC #x0000000000040000)
-  (= riscv64.outcome13 riscv64.Outcome.Undecoded)
-  (= riscv64.s13.PC #x0000000000040000)
-  (= (select x86_64.s6.GPR #b00000) (select aarch64.s9.R #b00000))
-  (= (select x86_64.s6.GPR #b00000) riscv64.s13.x10)
+  (= aarch64.outcome4 aarch64.Outcome.Undecoded)
+  (= aarch64.s4.PC #x0000000000040000)
+  (= riscv64.outcome4 riscv64.Outcome.Undecoded)
+  (= riscv64.s4.PC #x0000000000040000)
+  (= (select x86_64.s6.GPR #b00000) (select aarch64.s4.R #b00000))
+  (= (select x86_64.s6.GPR #b00000) riscv64.s4.x10)
 )))
 (check-sat)
-(get-value (a b x86_64.outcome6 x86_64.s6.RIP aarch64.outcome9 aarch64.s9.PC riscv64.outcome13 riscv64.s13.PC (select x86_64.s6.GPR #b00000) (select aarch64.s9.R #b00000) riscv64.s13.x10))
+(get-value (a b x86_64.outcome6 x86_64.s6.RIP aarch64.outcome4 aarch64.s4.PC riscv64.outcome4 riscv64.s4.PC (select x86_64.s6.GPR #b00000) (select aarch64.s4.R #b00000) riscv64.s4.x10))
 ```
 
 ## Result

@@ -1,7 +1,0 @@
-# Signed and unsigned comparisons of words and longs.
-
-export function w $culew(w %a, w %b) {
-@start
-	%r =w culew %a, %b
-	ret %r
-}

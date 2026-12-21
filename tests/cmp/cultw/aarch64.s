@@ -1,16 +1,16 @@
-.text
-.balign 16
-.globl cultw
-cultw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	cultw                           // -- Begin function cultw
+	.p2align	2
+	.type	cultw,@function
+cultw:                                  // @cultw
+	.cfi_startproc
+// %bb.0:
 	cmp	w0, w1
-	cset	w0, cc
-	ldp	x29, x30, [sp], 16
+	cset	w0, lo
 	ret
-.type cultw, @function
-.size cultw, .-cultw
-/* end function cultw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	cultw, .Lfunc_end0-cultw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

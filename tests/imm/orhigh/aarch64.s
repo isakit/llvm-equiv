@@ -1,16 +1,15 @@
-.text
-.balign 16
-.globl orhigh
-orhigh:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
-	mov	x1, #4294967296
-	orr	x0, x0, x1
-	ldp	x29, x30, [sp], 16
+	.text
+	.file	"func.ll"
+	.globl	orhigh                          // -- Begin function orhigh
+	.p2align	2
+	.type	orhigh,@function
+orhigh:                                 // @orhigh
+	.cfi_startproc
+// %bb.0:
+	orr	x0, x0, #0x100000000
 	ret
-.type orhigh, @function
-.size orhigh, .-orhigh
-/* end function orhigh */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	orhigh, .Lfunc_end0-orhigh
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

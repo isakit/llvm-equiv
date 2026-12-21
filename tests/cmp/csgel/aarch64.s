@@ -1,16 +1,16 @@
-.text
-.balign 16
-.globl csgel
-csgel:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	csgel                           // -- Begin function csgel
+	.p2align	2
+	.type	csgel,@function
+csgel:                                  // @csgel
+	.cfi_startproc
+// %bb.0:
 	cmp	x0, x1
 	cset	w0, ge
-	ldp	x29, x30, [sp], 16
 	ret
-.type csgel, @function
-.size csgel, .-csgel
-/* end function csgel */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	csgel, .Lfunc_end0-csgel
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -1,16 +1,16 @@
-.text
-.balign 16
-.globl cnel
-cnel:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	cnel                            // -- Begin function cnel
+	.p2align	2
+	.type	cnel,@function
+cnel:                                   // @cnel
+	.cfi_startproc
+// %bb.0:
 	cmp	x0, x1
 	cset	w0, ne
-	ldp	x29, x30, [sp], 16
 	ret
-.type cnel, @function
-.size cnel, .-cnel
-/* end function cnel */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	cnel, .Lfunc_end0-cnel
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

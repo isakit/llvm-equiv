@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl subl
-subl:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	subl                            // -- Begin function subl
+	.p2align	2
+	.type	subl,@function
+subl:                                   // @subl
+	.cfi_startproc
+// %bb.0:
 	sub	x0, x0, x1
-	ldp	x29, x30, [sp], 16
 	ret
-.type subl, @function
-.size subl, .-subl
-/* end function subl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	subl, .Lfunc_end0-subl
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

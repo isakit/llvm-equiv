@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl addw
-addw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	addw                            // -- Begin function addw
+	.p2align	2
+	.type	addw,@function
+addw:                                   // @addw
+	.cfi_startproc
+// %bb.0:
 	add	w0, w0, w1
-	ldp	x29, x30, [sp], 16
 	ret
-.type addw, @function
-.size addw, .-addw
-/* end function addw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	addw, .Lfunc_end0-addw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -1,14 +1,17 @@
-.text
-.balign 16
-.globl ceqw
-ceqw:
-	endbr64
-	cmpl %esi, %edi
-	setz %al
-	movzbl %al, %eax
-	ret
-.type ceqw, @function
-.size ceqw, .-ceqw
-/* end function ceqw */
-
-.section .note.GNU-stack,"",@progbits
+	.text
+	.file	"func.ll"
+	.globl	ceqw                            # -- Begin function ceqw
+	.p2align	4, 0x90
+	.type	ceqw,@function
+ceqw:                                   # @ceqw
+	.cfi_startproc
+# %bb.0:
+	xorl	%eax, %eax
+	cmpl	%esi, %edi
+	sete	%al
+	retq
+.Lfunc_end0:
+	.size	ceqw, .Lfunc_end0-ceqw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

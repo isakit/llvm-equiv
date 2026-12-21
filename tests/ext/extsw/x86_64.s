@@ -1,12 +1,15 @@
-.text
-.balign 16
-.globl extsw
-extsw:
-	endbr64
-	movslq %edi, %rax
-	ret
-.type extsw, @function
-.size extsw, .-extsw
-/* end function extsw */
-
-.section .note.GNU-stack,"",@progbits
+	.text
+	.file	"func.ll"
+	.globl	extsw                           # -- Begin function extsw
+	.p2align	4, 0x90
+	.type	extsw,@function
+extsw:                                  # @extsw
+	.cfi_startproc
+# %bb.0:
+	movslq	%edi, %rax
+	retq
+.Lfunc_end0:
+	.size	extsw, .Lfunc_end0-extsw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

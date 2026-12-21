@@ -1,8 +1,0 @@
-# Integer arithmetic on words and longs. Shift amounts are taken modulo the
-# width of the result.
-
-export function l $subl(l %a, l %b) {
-@start
-	%r =l sub %a, %b
-	ret %r
-}

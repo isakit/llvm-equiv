@@ -1,4 +1,4 @@
-# qbe-equiv documentation
+# llvm-equiv documentation
 
 These docs are meant to be read by AI agents.
 

@@ -1,16 +1,16 @@
-.text
-.balign 16
-.globl widen
-widen:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
-	add	w0, w0, w1
-	sxtw	x0, w0
-	ldp	x29, x30, [sp], 16
+	.text
+	.file	"func.ll"
+	.globl	widen                           // -- Begin function widen
+	.p2align	2
+	.type	widen,@function
+widen:                                  // @widen
+	.cfi_startproc
+// %bb.0:
+	add	w8, w0, w1
+	sxtw	x0, w8
 	ret
-.type widen, @function
-.size widen, .-widen
-/* end function widen */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	widen, .Lfunc_end0-widen
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

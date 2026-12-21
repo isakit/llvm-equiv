@@ -1,22 +1,20 @@
-.text
-.balign 16
-.globl minl
-minl:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	mv t0, a1
-	slt t1, a0, t0
-	bnez t1, .L2
-	mv a0, t0
-.L2:
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	minl                            # -- Begin function minl
+	.p2align	1
+	.type	minl,@function
+minl:                                   # @minl
+	.cfi_startproc
+# %bb.0:                                # %start
+	blt	a0, a1, .LBB0_2
+# %bb.1:                                # %second
+	mv	a0, a1
+.LBB0_2:                                # %done
 	ret
-.type minl, @function
-.size minl, .-minl
-/* end function minl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	minl, .Lfunc_end0-minl
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -5,77 +5,68 @@
 | Function | `ceqw` |
 | Category | [cmp](..) |
 | Result | equivalent ([result.txt](result.txt)) |
-| QBE IL | [func.ssa](func.ssa) |
+| LLVM IR | [func.ll](func.ll) |
+| Compiler | llc 19.1.7 |
 | Goal | [goal.smt2](goal.smt2) |
 
 | Target | Instructions | Steps | Assembly | Relation |
 |---|---|---|---|---|
-| x86-64 | 5 | 6 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (72 KB) |
-| AArch64 | 7 | 8 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (92 KB) |
-| RV64 | 10 | 11 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (143 KB) |
+| x86-64 | 4 | 5 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (56 KB) |
+| AArch64 | 3 | 4 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (16 KB) |
+| RV64 | 3 | 4 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (7 KB) |
 
-## QBE IL
+## LLVM IR
 
-```
-# Signed and unsigned comparisons of words and longs.
+```llvm
+; Signed and unsigned comparisons of 32-bit and 64-bit integers.
 
-export function w $ceqw(w %a, w %b) {
-@start
-	%r =w ceqw %a, %b
-	ret %r
+define signext i32 @ceqw(i32 signext %a, i32 signext %b) {
+  %c = icmp eq i32 %a, %b
+  %r = zext i1 %c to i32
+  ret i32 %r
 }
 ```
 
 ## x86-64
 
 ```
-0x00  f30f1efa  endbr64
-0x04  39f7      cmpl   %esi, %edi
-0x06  0f94c0    sete   %al
-0x09  0fb6c0    movzbl %al, %eax
-0x0c  c3        retq
+0x10000  31c0    xorl   %eax, %eax
+0x10002  39f7    cmpl   %esi, %edi
+0x10004  0f94c0  sete   %al
+0x10007  c3      retq
 ```
 
 ## AArch64
 
 ```
-0x00  d503245f  bti    c
-0x04  a9bf7bfd  stp    x29, x30, [sp, #-0x10]!
-0x08  910003fd  mov    x29, sp
-0x0c  6b01001f  cmp    w0, w1
-0x10  1a9f17e0  cset   w0, eq
-0x14  a8c17bfd  ldp    x29, x30, [sp], #0x10
-0x18  d65f03c0  ret
+0x10000  6b01001f  cmp    w0, w1
+0x10004  1a9f17e0  cset   w0, eq
+0x10008  d65f03c0  ret
 ```
 
 ## RV64
 
 ```
-0x00  fe813823  sd     s0, -0x10(sp)
-0x04  fe113c23  sd     ra, -0x8(sp)
-0x08  ff010413  addi   s0, sp, -0x10
-0x0c  1141      addi   sp, sp, -0x10
-0x0e  00b542b3  xor    t0, a0, a1
-0x12  0012b513  seqz   a0, t0
-0x16  01040113  addi   sp, s0, 0x10
-0x1a  00843083  ld     ra, 0x8(s0)
-0x1e  6000      ld     s0, 0x0(s0)
-0x20  8082      ret
+0x10000  8d2d      xor    a0, a0, a1
+0x10002  00153513  seqz   a0, a0
+0x10006  8082      ret
 ```
 
 ## Goal
 
 ```smt2
-; The goal of w $ceqw(w %a, w %b).
+; The goal of i32 signext @ceqw(i32 signext %a, i32 signext %b).
 ;
-; Each target starts at ceqw loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at ceqw with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 32))
 (declare-const b (_ BitVec 32))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; ceqw is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -101,10 +92,9 @@ export function w $ceqw(w %a, w %b) {
 (assert (= ((_ extract 31 0) (select x86_64.s0.GPR #b00110)) b))
 
 ; The entry state of aarch64.
+; ceqw is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
@@ -113,33 +103,35 @@ export function w $ceqw(w %a, w %b) {
 (assert (= ((_ extract 31 0) (select aarch64.s0.R #b00001)) b))
 
 ; The entry state of riscv64.
+; ceqw is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
-; The parameter %a is in a0, sign extended.
+; The parameter %a is in a0, sign extended to 64 bits.
 (assert (= riscv64.s0.x10 ((_ sign_extend 32) a)))
-; The parameter %b is in a1, sign extended.
+; The parameter %b is in a1, sign extended to 64 bits.
 (assert (= riscv64.s0.x11 ((_ sign_extend 32) b)))
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome6 x86_64.Outcome.Undecoded)
-  (= x86_64.s6.RIP #x0000000000040000)
-  (= aarch64.outcome8 aarch64.Outcome.Undecoded)
-  (= aarch64.s8.PC #x0000000000040000)
-  (= riscv64.outcome11 riscv64.Outcome.Undecoded)
-  (= riscv64.s11.PC #x0000000000040000)
-  (= ((_ extract 31 0) (select x86_64.s6.GPR #b00000)) ((_ extract 31 0) (select aarch64.s8.R #b00000)))
-  (= ((_ extract 31 0) (select x86_64.s6.GPR #b00000)) ((_ extract 31 0) riscv64.s11.x10))
-  (= riscv64.s11.x10 ((_ sign_extend 32) ((_ extract 31 0) riscv64.s11.x10)))
+  (= x86_64.outcome5 x86_64.Outcome.Undecoded)
+  (= x86_64.s5.RIP #x0000000000040000)
+  (= aarch64.outcome4 aarch64.Outcome.Undecoded)
+  (= aarch64.s4.PC #x0000000000040000)
+  (= riscv64.outcome4 riscv64.Outcome.Undecoded)
+  (= riscv64.s4.PC #x0000000000040000)
+  (= ((_ extract 31 0) (select x86_64.s5.GPR #b00000)) ((_ extract 31 0) (select aarch64.s4.R #b00000)))
+  (= ((_ extract 31 0) (select x86_64.s5.GPR #b00000)) ((_ extract 31 0) riscv64.s4.x10))
+  (= riscv64.s4.x10 ((_ sign_extend 32) ((_ extract 31 0) riscv64.s4.x10)))
 )))
 (check-sat)
-(get-value (a b x86_64.outcome6 x86_64.s6.RIP aarch64.outcome8 aarch64.s8.PC riscv64.outcome11 riscv64.s11.PC (select x86_64.s6.GPR #b00000) (select aarch64.s8.R #b00000) riscv64.s11.x10))
+(get-value (a b x86_64.outcome5 x86_64.s5.RIP aarch64.outcome4 aarch64.s4.PC riscv64.outcome4 riscv64.s4.PC (select x86_64.s5.GPR #b00000) (select aarch64.s4.R #b00000) riscv64.s4.x10))
 ```
 
 ## Result

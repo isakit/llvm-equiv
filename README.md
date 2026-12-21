@@ -1,7 +1,7 @@
-# QBE Equivalence Checking
+# LLVM Equivalence Checking
 
 This demo uses ISAKit-derived SMT semantics to prove cross-ISA equivalence
-between three architectures that the QBE compiler can generate code for
+between three architectures that the LLVM compiler can generate code for
 (x86-64, AArch64, RISC-V)
 
 ## Examples
@@ -16,8 +16,8 @@ between three architectures that the QBE compiler can generate code for
 
 | Test | Functions | Equivalent | Time |
 |---|---|---|---|
-| `tests/arith` | 8 | 8 | 70 s |
-| `tests/branch` | 5 | 5 | 112 s |
-| `tests/cmp` | 8 | 8 | 69 s |
-| `tests/ext` | 8 | 8 | 68 s |
-| `tests/imm` | 10 | 10 | 85 s |
+| `tests/arith` | 8 | 8 | 66 s |
+| `tests/branch` | 5 | 5 | 44 s |
+| `tests/cmp` | 8 | 8 | 71 s |
+| `tests/ext` | 8 | 8 | 60 s |
+| `tests/imm` | 10 | 10 | 82 s |

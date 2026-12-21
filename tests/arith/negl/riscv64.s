@@ -1,18 +1,17 @@
-.text
-.balign 16
-.globl negl
-negl:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	neg a0, a0
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	negl                            # -- Begin function negl
+	.p2align	1
+	.type	negl,@function
+negl:                                   # @negl
+	.cfi_startproc
+# %bb.0:
+	neg	a0, a0
 	ret
-.type negl, @function
-.size negl, .-negl
-/* end function negl */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	negl, .Lfunc_end0-negl
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

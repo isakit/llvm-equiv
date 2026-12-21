@@ -1,13 +1,16 @@
-.text
-.balign 16
-.globl andmask
-andmask:
-	endbr64
-	movq $1095216660735, %rax
-	andq %rdi, %rax
-	ret
-.type andmask, @function
-.size andmask, .-andmask
-/* end function andmask */
-
-.section .note.GNU-stack,"",@progbits
+	.text
+	.file	"func.ll"
+	.globl	andmask                         # -- Begin function andmask
+	.p2align	4, 0x90
+	.type	andmask,@function
+andmask:                                # @andmask
+	.cfi_startproc
+# %bb.0:
+	movabsq	$1095216660735, %rax            # imm = 0xFF000000FF
+	andq	%rdi, %rax
+	retq
+.Lfunc_end0:
+	.size	andmask, .Lfunc_end0-andmask
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

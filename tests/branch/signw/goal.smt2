@@ -1,12 +1,14 @@
-; The goal of w $signw(w %x).
+; The goal of i32 signext @signw(i32 signext %x).
 ;
-; Each target starts at signw loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at signw with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const x (_ BitVec 32))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; signw is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -30,38 +32,39 @@
 (assert (= ((_ extract 31 0) (select x86_64.s0.GPR #b00111)) x))
 
 ; The entry state of aarch64.
+; signw is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %x is in x0.
 (assert (= ((_ extract 31 0) (select aarch64.s0.R #b00000)) x))
 
 ; The entry state of riscv64.
+; signw is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
-; The parameter %x is in a0, sign extended.
+; The parameter %x is in a0, sign extended to 64 bits.
 (assert (= riscv64.s0.x10 ((_ sign_extend 32) x)))
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome12 x86_64.Outcome.Undecoded)
-  (= x86_64.s12.RIP #x0000000000040000)
-  (= aarch64.outcome15 aarch64.Outcome.Undecoded)
-  (= aarch64.s15.PC #x0000000000040000)
-  (= riscv64.outcome20 riscv64.Outcome.Undecoded)
-  (= riscv64.s20.PC #x0000000000040000)
-  (= ((_ extract 31 0) (select x86_64.s12.GPR #b00000)) ((_ extract 31 0) (select aarch64.s15.R #b00000)))
-  (= ((_ extract 31 0) (select x86_64.s12.GPR #b00000)) ((_ extract 31 0) riscv64.s20.x10))
-  (= riscv64.s20.x10 ((_ sign_extend 32) ((_ extract 31 0) riscv64.s20.x10)))
+  (= x86_64.outcome10 x86_64.Outcome.Undecoded)
+  (= x86_64.s10.RIP #x0000000000040000)
+  (= aarch64.outcome5 aarch64.Outcome.Undecoded)
+  (= aarch64.s5.PC #x0000000000040000)
+  (= riscv64.outcome7 riscv64.Outcome.Undecoded)
+  (= riscv64.s7.PC #x0000000000040000)
+  (= ((_ extract 31 0) (select x86_64.s10.GPR #b00000)) ((_ extract 31 0) (select aarch64.s5.R #b00000)))
+  (= ((_ extract 31 0) (select x86_64.s10.GPR #b00000)) ((_ extract 31 0) riscv64.s7.x10))
+  (= riscv64.s7.x10 ((_ sign_extend 32) ((_ extract 31 0) riscv64.s7.x10)))
 )))
 (check-sat)
-(get-value (x x86_64.outcome12 x86_64.s12.RIP aarch64.outcome15 aarch64.s15.PC riscv64.outcome20 riscv64.s20.PC (select x86_64.s12.GPR #b00000) (select aarch64.s15.R #b00000) riscv64.s20.x10))
+(get-value (x x86_64.outcome10 x86_64.s10.RIP aarch64.outcome5 aarch64.s5.PC riscv64.outcome7 riscv64.s7.PC (select x86_64.s10.GPR #b00000) (select aarch64.s5.R #b00000) riscv64.s7.x10))

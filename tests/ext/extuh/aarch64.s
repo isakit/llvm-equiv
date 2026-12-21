@@ -1,15 +1,15 @@
-.text
-.balign 16
-.globl extuh
-extuh:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
-	uxth	w0, w0
-	ldp	x29, x30, [sp], 16
+	.text
+	.file	"func.ll"
+	.globl	extuh                           // -- Begin function extuh
+	.p2align	2
+	.type	extuh,@function
+extuh:                                  // @extuh
+	.cfi_startproc
+// %bb.0:
+	and	w0, w0, #0xffff
 	ret
-.type extuh, @function
-.size extuh, .-extuh
-/* end function extuh */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	extuh, .Lfunc_end0-extuh
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

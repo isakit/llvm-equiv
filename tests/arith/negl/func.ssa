@@ -1,8 +1,0 @@
-# Integer arithmetic on words and longs. Shift amounts are taken modulo the
-# width of the result.
-
-export function l $negl(l %a) {
-@start
-	%r =l neg %a
-	ret %r
-}

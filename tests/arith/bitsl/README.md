@@ -5,84 +5,74 @@
 | Function | `bitsl` |
 | Category | [arith](..) |
 | Result | equivalent ([result.txt](result.txt)) |
-| QBE IL | [func.ssa](func.ssa) |
+| LLVM IR | [func.ll](func.ll) |
+| Compiler | llc 19.1.7 |
 | Goal | [goal.smt2](goal.smt2) |
 
 | Target | Instructions | Steps | Assembly | Relation |
 |---|---|---|---|---|
-| x86-64 | 6 | 7 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (96 KB) |
-| AArch64 | 8 | 9 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (92 KB) |
-| RV64 | 11 | 12 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (159 KB) |
+| x86-64 | 5 | 6 | [x86_64.s](x86_64.s) | [x86_64.smt2](x86_64.smt2) (77 KB) |
+| AArch64 | 4 | 5 | [aarch64.s](aarch64.s) | [aarch64.smt2](aarch64.smt2) (15 KB) |
+| RV64 | 4 | 5 | [riscv64.s](riscv64.s) | [riscv64.smt2](riscv64.smt2) (11 KB) |
 
-## QBE IL
+## LLVM IR
 
-```
-# Integer arithmetic on words and longs. Shift amounts are taken modulo the
-# width of the result.
+```llvm
+; Integer arithmetic on 32-bit and 64-bit integers. Shift amounts are masked
+; to the width of the shift, so that the result is taken modulo the width.
 
-export function l $bitsl(l %a, l %b, l %c) {
-@start
-	%x =l and %a, %b
-	%y =l or %x, %c
-	%r =l xor %y, %a
-	ret %r
+define i64 @bitsl(i64 %a, i64 %b, i64 %c) {
+  %x = and i64 %a, %b
+  %y = or i64 %x, %c
+  %r = xor i64 %y, %a
+  ret i64 %r
 }
 ```
 
 ## x86-64
 
 ```
-0x00  f30f1efa  endbr64
-0x04  4889f8    movq   %rdi, %rax
-0x07  4821f0    andq   %rsi, %rax
-0x0a  4809d0    orq    %rdx, %rax
-0x0d  4831f8    xorq   %rdi, %rax
-0x10  c3        retq
+0x10000  4889f0  movq   %rsi, %rax
+0x10003  4821f8  andq   %rdi, %rax
+0x10006  4809d0  orq    %rdx, %rax
+0x10009  4831f8  xorq   %rdi, %rax
+0x1000c  c3      retq
 ```
 
 ## AArch64
 
 ```
-0x00  d503245f  bti    c
-0x04  a9bf7bfd  stp    x29, x30, [sp, #-0x10]!
-0x08  910003fd  mov    x29, sp
-0x0c  8a010001  and    x1, x0, x1
-0x10  aa010041  orr    x1, x2, x1
-0x14  ca010000  eor    x0, x0, x1
-0x18  a8c17bfd  ldp    x29, x30, [sp], #0x10
-0x1c  d65f03c0  ret
+0x10000  8a010008  and    x8, x0, x1
+0x10004  aa020108  orr    x8, x8, x2
+0x10008  ca000100  eor    x0, x8, x0
+0x1000c  d65f03c0  ret
 ```
 
 ## RV64
 
 ```
-0x00  fe813823  sd     s0, -0x10(sp)
-0x04  fe113c23  sd     ra, -0x8(sp)
-0x08  ff010413  addi   s0, sp, -0x10
-0x0c  1141      addi   sp, sp, -0x10
-0x0e  00b572b3  and    t0, a0, a1
-0x12  005662b3  or     t0, a2, t0
-0x16  00554533  xor    a0, a0, t0
-0x1a  01040113  addi   sp, s0, 0x10
-0x1e  00843083  ld     ra, 0x8(s0)
-0x22  6000      ld     s0, 0x0(s0)
-0x24  8082      ret
+0x10000  8de9  and    a1, a1, a0
+0x10002  8dd1  or     a1, a1, a2
+0x10004  8d2d  xor    a0, a0, a1
+0x10006  8082  ret
 ```
 
 ## Goal
 
 ```smt2
-; The goal of l $bitsl(l %a, l %b, l %c).
+; The goal of i64 @bitsl(i64 %a, i64 %b, i64 %c).
 ;
-; Each target starts at bitsl loaded at #x0000000000010000, with the return address #x0000000000040000.
+; Each target starts at bitsl with the return address #x0000000000040000.
 ; The goal is unsat when every target returns and the results agree.
 
 ; The parameters.
 (declare-const a (_ BitVec 64))
 (declare-const b (_ BitVec 64))
 (declare-const c (_ BitVec 64))
+(declare-const riscv64.free.x2 (_ BitVec 64))
 
 ; The entry state of x86_64.
+; bitsl is linked at #x0000000000010000.
 (assert (= x86_64.program.base #x0000000000010000))
 (assert (= x86_64.s0.RIP x86_64.program.base))
 ; The stack pointer rsp points to the return address.
@@ -110,10 +100,9 @@ export function l $bitsl(l %a, l %b, l %c) {
 (assert (= (select x86_64.s0.GPR #b00010) c))
 
 ; The entry state of aarch64.
+; bitsl is linked at #x0000000000010000.
 (assert (= aarch64.program.base #x0000000000010000))
 (assert (= aarch64.s0.PC aarch64.program.base))
-; The stack pointer is SP_EL0.
-(assert (= aarch64.s0.SP_EL0 #x00000000007ff000))
 ; The return address is in x30.
 (assert (= (select aarch64.s0.R #b11110) #x0000000000040000))
 ; The parameter %a is in x0.
@@ -124,10 +113,11 @@ export function l $bitsl(l %a, l %b, l %c) {
 (assert (= (select aarch64.s0.R #b00010) c))
 
 ; The entry state of riscv64.
+; bitsl is linked at #x0000000000010000.
 (assert (= riscv64.program.base #x0000000000010000))
 (assert (= riscv64.s0.PC riscv64.program.base))
 ; The stack pointer is sp.
-(assert (= riscv64.s0.x2 #x00000000007ff000))
+(assert (= riscv64.free.x2 #x00000000007ff000))
 ; The return address is in ra.
 (assert (= riscv64.s0.x1 #x0000000000040000))
 ; The parameter %a is in a0.
@@ -139,19 +129,20 @@ export function l $bitsl(l %a, l %b, l %c) {
 
 ; Every target returns to the return address after its steps, which is outside
 ; the program and so has the outcome Undecoded, and the results agree in the bits
-; of the return type. A 32-bit result of RV64 is sign extended.
+; of the return type. A result with an extension attribute is extended as the
+; target extends it.
 (assert (not (and
-  (= x86_64.outcome7 x86_64.Outcome.Undecoded)
-  (= x86_64.s7.RIP #x0000000000040000)
-  (= aarch64.outcome9 aarch64.Outcome.Undecoded)
-  (= aarch64.s9.PC #x0000000000040000)
-  (= riscv64.outcome12 riscv64.Outcome.Undecoded)
-  (= riscv64.s12.PC #x0000000000040000)
-  (= (select x86_64.s7.GPR #b00000) (select aarch64.s9.R #b00000))
-  (= (select x86_64.s7.GPR #b00000) riscv64.s12.x10)
+  (= x86_64.outcome6 x86_64.Outcome.Undecoded)
+  (= x86_64.s6.RIP #x0000000000040000)
+  (= aarch64.outcome5 aarch64.Outcome.Undecoded)
+  (= aarch64.s5.PC #x0000000000040000)
+  (= riscv64.outcome5 riscv64.Outcome.Undecoded)
+  (= riscv64.s5.PC #x0000000000040000)
+  (= (select x86_64.s6.GPR #b00000) (select aarch64.s5.R #b00000))
+  (= (select x86_64.s6.GPR #b00000) riscv64.s5.x10)
 )))
 (check-sat)
-(get-value (a b c x86_64.outcome7 x86_64.s7.RIP aarch64.outcome9 aarch64.s9.PC riscv64.outcome12 riscv64.s12.PC (select x86_64.s7.GPR #b00000) (select aarch64.s9.R #b00000) riscv64.s12.x10))
+(get-value (a b c x86_64.outcome6 x86_64.s6.RIP aarch64.outcome5 aarch64.s5.PC riscv64.outcome5 riscv64.s5.PC (select x86_64.s6.GPR #b00000) (select aarch64.s5.R #b00000) riscv64.s5.x10))
 ```
 
 ## Result

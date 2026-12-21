@@ -1,16 +1,16 @@
-.text
-.balign 16
-.globl csltw
-csltw:
-	hint	#34
-	stp	x29, x30, [sp, -16]!
-	mov	x29, sp
+	.text
+	.file	"func.ll"
+	.globl	csltw                           // -- Begin function csltw
+	.p2align	2
+	.type	csltw,@function
+csltw:                                  // @csltw
+	.cfi_startproc
+// %bb.0:
 	cmp	w0, w1
 	cset	w0, lt
-	ldp	x29, x30, [sp], 16
 	ret
-.type csltw, @function
-.size csltw, .-csltw
-/* end function csltw */
-
-.section .note.GNU-stack,"",@progbits
+.Lfunc_end0:
+	.size	csltw, .Lfunc_end0-csltw
+	.cfi_endproc
+                                        // -- End function
+	.section	".note.GNU-stack","",@progbits

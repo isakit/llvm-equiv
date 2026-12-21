@@ -1,22 +1,21 @@
-.text
-.balign 16
-.globl absw
-absw:
-	sd fp, -16(sp)
-	sd ra, -8(sp)
-	add fp, sp, -16
-	add sp, sp, -16
-	slt t0, a0, 0
-	beqz t0, .L2
-	li t0, 0
-	subw a0, t0, a0
-.L2:
-	add sp, fp, 16
-	ld ra, 8(fp)
-	ld fp, 0(fp)
+	.text
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zmmul1p0"
+	.file	"func.ll"
+	.globl	absw                            # -- Begin function absw
+	.p2align	1
+	.type	absw,@function
+absw:                                   # @absw
+	.cfi_startproc
+# %bb.0:                                # %start
+	bltz	a0, .LBB0_2
+# %bb.1:                                # %p
 	ret
-.type absw, @function
-.size absw, .-absw
-/* end function absw */
-
-.section .note.GNU-stack,"",@progbits
+.LBB0_2:                                # %n
+	negw	a0, a0
+	ret
+.Lfunc_end0:
+	.size	absw, .Lfunc_end0-absw
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits
